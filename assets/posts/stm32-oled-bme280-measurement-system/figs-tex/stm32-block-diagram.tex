@@ -1,0 +1,64 @@
+% Standalone document for compiling a single TikZ figure
+\documentclass[tikz,border=1pt]{standalone}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+
+\usetikzlibrary{arrows.meta,calc,positioning,backgrounds}
+
+\tikzset{
+    every node/.style={font=\normalsize},
+    >={Latex[length=4pt,width=4pt]},
+    module/.style={draw, minimum width=3.95cm, text width=3.65cm, minimum height=1.35cm,
+        align=center, inner sep=4pt, fill=black!3},
+    labeltext/.style={font=\small,inner sep=2pt,fill=white},
+    power/.style={line width=0.75pt,-{Latex[length=4pt,width=4pt]}},
+    data/.style={line width=0.55pt,<->}
+}
+
+\begin{document}
+\begin{tikzpicture}[line width=0.55pt,line cap=round,line join=round]
+    % Power chain
+    \node[module] (battery) at (0,0) {\textbf{Li-Po battery}\\3.7 V, 2500 mAh};
+    \node[module] (charger) at (5.40,0) {\textbf{TP4056}\\Charger and protection};
+    \node[module] (converter) at (10.80,0) {\textbf{Pololu S7V8F5}\\5 V buck-boost};
+    \node[module] (mcu) at (5.40,-3.15) {\textbf{NUCLEO-G431KB}\\STM32G431 (16 MHz)};
+    \node[module] (oled) at (0,-3.15) {\textbf{OLED}\\128$\times$64 px};
+    \node[module] (sensor) at (10.80,-3.15) {\textbf{BME280}\\T, RH, pressure};
+
+    % Charging and battery operation
+    \draw[<->,line width=0.75pt] (battery.east) -- (charger.west);
+    \draw[power] (charger.east) -- (converter.west);
+    \draw[power] (5.40,1.52) node[above,align=center]{USB-C\\(+5V)}
+        -- (charger.north);
+    \draw[power] (converter.south) -- (10.80,-1.62)
+        -- (5.40,-1.62) -- (mcu.north)
+        node[pos=0.5,left,labeltext]{+5V};
+
+    % The two peripheral links distinguish supply from communication.
+    \draw[power] ($(mcu.west)+(0,0.27)$) -- 
+        node[above,labeltext]{+3V3} ($(oled.east)+(0,0.27)$);
+    \draw[data] ($(mcu.west)+(0,-0.27)$) --
+        node[below,labeltext]{I2C} ($(oled.east)+(0,-0.27)$);
+    \draw[power] ($(mcu.east)+(0,0.27)$) --
+        node[above,labeltext]{+3V3} ($(sensor.west)+(0,0.27)$);
+    \draw[data] ($(mcu.east)+(0,-0.27)$) --
+        node[below,labeltext]{I2C} ($(sensor.west)+(0,-0.27)$);
+
+    % Independent USB connection to the on-board ST-LINK.
+    \draw[<->] (mcu.south) -- (5.40,-4.47)
+        node[below,align=center]{PC / USB\\Programming};
+
+    \node[font=\small,align=center] at (5.40,-5.72)
+        {I2C1 bus (100 kHz)};
+    % Consistent web-publication frame: 4 mm padding, 2 mm corner radius.
+    \begin{scope}[on background layer]
+        \draw[rounded corners=2mm,draw=black!20,fill=white,line width=0.5pt]
+            ($(current bounding box.south west)+(-4mm,-4mm)$)
+            rectangle
+            ($(current bounding box.north east)+(4mm,4mm)$);
+    \end{scope}
+\end{tikzpicture}
+\end{document}

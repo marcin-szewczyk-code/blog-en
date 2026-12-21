@@ -1,0 +1,199 @@
+% Standalone document for compiling a single CircuitikZ figure
+\documentclass[tikz,border=1pt]{standalone}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+
+\usepackage[
+    american,
+    europeanresistors,
+    RPvoltages,
+    straightvoltages
+]{circuitikz}
+
+\usetikzlibrary{arrows.meta,calc,positioning,backgrounds}
+
+\ctikzset{
+    bipoles/length=0.9cm,
+    bipoles/thickness=0.8,
+    resistors/scale=0.85,
+    label distance=1.4
+}
+
+\tikzset{
+    every node/.style={font=\normalsize},
+    >={Latex[length=4pt,width=4pt]},
+    pin/.style={font=\small,inner sep=3pt},
+    smalltext/.style={font=\small,inner sep=2pt},
+    heading/.style={font=\bfseries,anchor=west,inner sep=0pt},
+    board/.style={fill=black!3},
+    net/.style={font=\small,inner sep=2pt,fill=white}
+}
+
+% Pin labels are placed inside module outlines.
+\newcommand{\leftpin}[3]{\node[pin,anchor=west] at (#1,#2) {#3};}
+\newcommand{\rightpin}[3]{\node[pin,anchor=east] at (#1,#2) {#3};}
+\newcommand{\junction}[2]{\fill (#1,#2) circle (1.3pt);}
+\newcommand{\terminal}[2]{\draw[fill=white] (#1,#2) circle (1.6pt);}
+
+\begin{document}
+\begin{tikzpicture}[line width=0.55pt,line cap=round,line join=round]
+
+    % =========================================================
+    % Power supply - module terminals, not internal circuitry
+    % =========================================================
+    \node[heading] at (-0.65,11.8) {Power supply};
+    \draw[black!35] (-0.65,11.5) -- (15.5,11.5);
+
+    % Sources: ST UM2397 Rev 2, Fig. 12 and section 6.4;
+    % Pololu S7V8F5 #2123 documentation; Bosch BME280 datasheet sec. 6.
+    % Module labels verified against prototype photographs. CSB and SDO
+    % wiring is the planned addition for 0x76 and I2C mode.
+    % Cell negative is NOT directly connected to system ground.
+    \draw (1.0,8.0) to[battery1] (1.0,10.1);
+    \draw (1.0,10.1) -- (2.65,10.1);
+    \draw (1.0,8.0) -- (2.65,8.0);
+    \node[align=center] at (-0.15,9.05) {Li-Po\\3.7 V\\2500 mAh};
+
+    % Charger with protected output
+    \draw[board] (2.65,7.55) rectangle (6.25,10.55);
+    \node[align=center] at (4.45,9.07) {\textbf{TP4056}\\HW-373\\Charger / protection};
+    \leftpin{2.65}{10.1}{B+}
+    \leftpin{2.65}{8.0}{B-}
+    \rightpin{6.25}{10.1}{OUT+}
+    \rightpin{6.25}{8.0}{OUT-}
+    \draw (4.45,10.85) -- (4.45,10.55);
+    \node[smalltext,above] at (4.45,10.85) {USB-C (+5V)};
+
+    % S1: proposed SPST power switch; keeps the cell connected for charging.
+    \draw (6.25,10.1) -- (6.90,10.1);
+    \draw (7.70,10.1) -- (8.35,10.1);
+    \draw (6.90,10.1) -- (7.63,10.43);
+    \terminal{6.90}{10.1} \terminal{7.70}{10.1}
+    \draw (6.25,8.0) -- (8.35,8.0);
+    \node[smalltext,align=center] at (7.30,9.35) {S1\\ON/OFF};
+
+    % DC/DC converter
+    \draw[board] (8.35,7.55) rectangle (11.85,10.55);
+    \node[align=center] at (10.10,9.05) {\textbf{Pololu S7V8F5}\\Buck-boost};
+    \leftpin{8.35}{10.1}{VIN}
+    \leftpin{8.35}{8.0}{GND}
+    \rightpin{11.85}{10.1}{VOUT}
+    \rightpin{11.85}{8.0}{SHDN}
+    % Unused shutdown terminal (internal pull-up).
+    \draw (11.85,8.0) -- (12.50,8.0);
+    \terminal{12.50}{8.0}
+    \node[smalltext,right] at (12.6,8.0) {NC};
+
+    % Output and common system return
+    \draw (8.05,8.0) -- (8.05,7.15) node[ground]{};
+    \junction{8.05}{8.0}
+    \node[smalltext,anchor=west] at (8.3,7.12) {GND};
+
+    % Breadboard upper supply rail, electrically connected to the MCU 5V pin.
+    \draw (11.85,10.1) -- (15.25,10.1);
+    \node[net,above,align=center] at (13.67,10.1) {+5V rail\\(breadboard)};
+    
+
+    % =========================================================
+    % MCU and shared I2C1 bus
+    % =========================================================
+    \node[heading] at (-0.65,6.45) {Measurement and display};
+    \draw[black!35] (-0.65,6.15) -- (15.5,6.15);
+
+    \draw[board] (0.65,1.65) rectangle (5.0,5.75);
+    \node[align=center] at (2.75,5.30) {\textbf{NUCLEO-G431KB}};
+    \node[align=center,font=\small] at (2.75,2.0) {STM32G431};
+    \leftpin{0.65}{3.6}{\shortstack[l]{5V\\{\scriptsize CN3.4}}}
+    \leftpin{0.65}{2.6}{\shortstack[l]{GND\\{\scriptsize CN3.2}}}
+    \rightpin{5.0}{4.65}{\shortstack[r]{3V3\\{\scriptsize CN3.14}}}
+    \rightpin{5.0}{3.6}{\shortstack[r]{PA15\\{\scriptsize CN4.8}}}
+    \rightpin{5.0}{2.6}{\shortstack[r]{PB7\\{\scriptsize CN4.7}}}
+
+    \draw (0.65,3.6) -- (-0.30,3.6) node[net,left]{+5V};
+    \draw (0.65,2.6) -- (0.2,2.6) -- (0.2,2.0) node[ground]{};
+    \node[smalltext,left] at (0.02,2.05) {GND};
+
+    % USB connection shown at board level (power and data).
+    \draw (2.75,1.65) -- (2.75,0.95);
+    \node[smalltext,below,align=center] at (2.75,0.95) {USB (CN1)\\ST-LINK / PC};
+
+    % 3.3 V supply and two I2C signal lines.
+    \draw (5.0,4.65) -- (11.25,4.65);
+    \draw (5.0,3.6) -- (11.25,3.6);
+    \draw (5.0,2.6) -- (11.25,2.6);
+    \node[net,above] at (7.95,4.65) {+3V3 rail (breadboard)};
+    \node[net,above] at (5.6,3.6) {SCL};
+    \node[net,above] at (5.6,2.6) {SDA};
+
+    % Pull-ups: one to each signal. SDA resistor lead bridges SCL.
+    \draw (6.75,4.65) to[R] (6.75,3.82) -- (6.75,3.6);
+    \draw (8.45,4.65) to[R] (8.45,3.82)
+        -- (8.45,3.76) arc (90:-90:0.16) -- (8.45,2.6);
+    \node[smalltext,anchor=west] at (6.92,4.1) {\shortstack[l]{10 k$\Omega$\\\scriptsize Pull-up}};
+    \node[smalltext,anchor=west] at (8.62,4.1) {\shortstack[l]{10 k$\Omega$\\\scriptsize Pull-up}};
+    \junction{6.75}{4.65}
+    \junction{8.45}{4.65}
+    \junction{6.75}{3.6}
+    \junction{8.45}{2.6}
+
+    % OLED module
+    \draw[board] (11.25,2.0) rectangle (14.2,5.75);
+    \node[align=center] at (12.725,5.30) {\textbf{OLED}\\\small 128$\times$64 px, 0x3C};
+    \leftpin{11.25}{4.65}{VCC}
+    \leftpin{11.25}{3.6}{SCL}
+    \leftpin{11.25}{2.6}{SDA}
+    \rightpin{14.2}{3.6}{GND}
+    \draw (14.2,3.6) -- (15.0,3.6) node[net,right]{GND};
+
+    % BME280 module and I2C branch; crossing without connection.
+    \draw[board] (11.25,-2.05) rectangle (14.2,1.45);
+    \node[align=center] at (12.725,1.04) {\textbf{BME280} (0x76)};
+    \leftpin{11.25}{0.45}{SCL}
+    \leftpin{11.25}{-0.35}{SDA}
+    \rightpin{14.2}{0.45}{VCC}
+    \rightpin{14.2}{-0.35}{GND}
+    \rightpin{14.2}{-1.0}{CSB}
+    \rightpin{14.2}{-1.65}{SDO}
+
+    \draw (10.55,3.6) -- (10.55,2.76)
+        arc (90:-90:0.16) -- (10.55,0.45) -- (11.25,0.45);
+    \draw (9.80,2.6) -- (9.80,-0.35) -- (11.25,-0.35);
+    \junction{10.55}{3.6}
+    \junction{9.80}{2.6}
+
+    \draw (14.2,0.45) -- (15.0,0.45) node[net,right]{+3V3};
+    \draw (14.2,-0.35) -- (15.0,-0.35) node[net,right]{GND};
+    \draw (14.2,-1.0) -- (15.0,-1.0) node[net,right]{+3V3};
+    \draw (14.2,-1.65) -- (15.0,-1.65) node[net,right]{GND};
+
+    % Operating modes; no simultaneous USB-only supply and disabled converter.
+    % ST UM2397 sec. 6.4.1: external 5V must precede USB connection.
+    % TP4056 has no dedicated load-sharing/power-path controller.
+    \node[font=\small,anchor=north west,inner sep=0pt,align=left] at (-0.65,-0.05) {
+        \textbf{Operating modes}\\[4pt]
+        \setlength{\tabcolsep}{3.5pt}
+        \renewcommand{\arraystretch}{1.13}
+        \begin{tabular}{@{}lcll@{}}
+        \textbf{Mode} & \textbf{S1} & \textbf{TP4056 USB} & \textbf{Nucleo USB}\\
+        \hline
+        Battery supply & ON & -- & --\\
+        Battery charging & OFF & Connected & --\\
+        Battery supply and charging* & ON & Connected & --\\
+        Programming & ON & -- & Connected\\
+        \end{tabular}\\[5pt]
+        * Not recommended with TP4056 (no power path).\\
+        Switch S1 ON before connecting Nucleo USB.\\
+        Disconnect Nucleo USB before switching S1 OFF.
+    };
+    % Consistent web-publication frame: 4 mm padding, 2 mm corner radius.
+    \begin{scope}[on background layer]
+        \draw[rounded corners=2mm,draw=black!20,fill=white,line width=0.5pt]
+            ($(current bounding box.south west)+(-4mm,-4mm)$)
+            rectangle
+            ($(current bounding box.north east)+(4mm,4mm)$);
+    \end{scope}
+\end{tikzpicture}
+\end{document}
