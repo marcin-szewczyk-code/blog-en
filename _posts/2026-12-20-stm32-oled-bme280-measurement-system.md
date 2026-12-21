@@ -41,16 +41,16 @@ The BOM (Bill of Materials) lists the components prepared for building the proto
 | --: | --- | --- | --: |
 | 1 | Microcontroller board | ST NUCLEO-G431KB | 1 |
 | 2 | Temperature, humidity and pressure sensor | BME280, I2C/SPI, 3.3 V | 1 |
-| 3 | OLED display | 1.3″, 128 × 64 px, I2C, 4-pin, probably SH1106 | 1 |
+| 3 | OLED display | 1.3″, 128 × 64 px, I2C, 4-pin | 1 |
 | 4 | Battery charging module with protection | TP4056 | 1 |
 | 5 | Buck-boost DC/DC converter | Pololu S7V8F5, 5 V | 1 |
 | 6 | Li-Po battery | Akyga LP475085, 3.7 V, 2500 mAh | 1 |
 | 7 | Transparent breadboard | 800 pins | 1 |
 | 8 | Momentary push buttons | Tact switch | 4 |
-| 9 | Low ESR capacitors | 470 µF / 25 V | |
+| 9 | Low ESR capacitors | 470 µF / 25 V | 2 |
 | 10 | I2C pull-up resistors | 10 kΩ | 2 |
 | 11 | Screw terminal block | 2-pin | 1 |
-| 12 | Jumper wires | Jumper wires | As needed |
+| 12 | Jumper wires | Jumper wires | box |
 
 The low ESR capacitors are not yet connected in the circuit shown in the photos.
 
