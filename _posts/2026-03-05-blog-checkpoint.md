@@ -4,7 +4,7 @@ description: "Three development axes of the blog – publishing workflow, engine
 date: 2026-03-05 07:00:00 +0100
 categories: [Jekyll Blog]
 tags: [roadmap, simulations, embedded, iot]
-pin: true
+pin: false
 ---
 
 After publishing 25 posts, three main directions have emerged in this blog:

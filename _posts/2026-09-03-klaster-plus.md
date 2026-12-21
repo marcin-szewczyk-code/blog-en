@@ -3,6 +3,7 @@ title: "KLASTER+ Project Website"
 date: 2026-09-03 07:00:00 +0200
 categories: [Projects, KLASTER+]
 tags: [KLASTER+, Jekyll, GitHub Pages]
+pin: true
 ---
 
 Based on the architecture and code of my blog, I developed and launched the website for the **KLASTER+** project.
